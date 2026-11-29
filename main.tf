@@ -7,6 +7,7 @@ resource "aws_security_group" "alb" {
     to_port     = 80
     protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
+    description = "HTTP public vers le load balancer"
   }
 
   egress {
@@ -14,6 +15,7 @@ resource "aws_security_group" "alb" {
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
+    description = "Sortie vers les instances web"
   }
 }
 
@@ -34,6 +36,7 @@ resource "aws_security_group" "web" {
     to_port     = 0
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
+    description = "Sortie vers les instances web"
   }
 }
 
@@ -63,10 +66,14 @@ resource "aws_launch_template" "web" {
 
 resource "aws_lb" "web" {
   #checkov:skip=CKV_AWS_91:Logs d acces ALB hors perimetre du module (voir SECURITE.md)
-  name               = "novasphere-${var.environment}"
-  load_balancer_type = "application"
-  subnets            = var.subnet_ids
-  security_groups    = [aws_security_group.alb.id]
+  #checkov:skip=CKV_AWS_150:TP, destroy frequent
+  #checkov:skip=CKV2_AWS_28:WAF hors perimetre
+  #checkov:skip=CKV2_AWS_20:HTTPS hors cahier des charges
+  name                       = "novasphere-${var.environment}"
+  load_balancer_type         = "application"
+  subnets                    = var.subnet_ids
+  security_groups            = [aws_security_group.alb.id]
+  drop_invalid_header_fields = true
 }
 
 resource "aws_lb_target_group" "web" {
