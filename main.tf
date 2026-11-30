@@ -1,6 +1,7 @@
 resource "aws_security_group" "alb" {
-  name   = "novasphere-${var.environment}-alb"
-  vpc_id = var.vpc_id
+  name        = "novasphere-${var.environment}-alb"
+  description = "SG du load balancer public"
+  vpc_id      = var.vpc_id
 
   ingress {
     from_port   = 80
@@ -20,8 +21,9 @@ resource "aws_security_group" "alb" {
 }
 
 resource "aws_security_group" "web" {
-  name   = "novasphere-${var.environment}-web"
-  vpc_id = var.vpc_id
+  name        = "novasphere-${var.environment}-web"
+  description = "SG des instances web, acces depuis le load balancer"
+  vpc_id      = var.vpc_id
 
   ingress {
     description     = "HTTP depuis le load balancer uniquement"
